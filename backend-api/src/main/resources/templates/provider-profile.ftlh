@@ -122,6 +122,36 @@
             margin-bottom: 20px;
         }
 
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .danger-zone {
+            border: 1px solid #dc2626;
+        }
+
+        .danger-zone h2 {
+            color: #b91c1c;
+        }
+
+        .danger-zone p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .delete-button {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .delete-button:hover {
+            background: #991b1b;
+        }
+
         @media (max-width: 750px) {
             .sidebar {
                 position: static;
@@ -144,12 +174,12 @@
     <h2>FIT <span>DI$TRICT</span></h2>
     <p>Provider Portal</p>
 
-<nav>
-    <a href="/provider/dashboard">Dashboard</a>
-    <a href="/provider/profile" class="active">My Profile</a>
-    <a href="/provider/products">Manage Products</a>
-    <a href="/provider/reviews">Reviews</a>
-</nav>
+    <nav>
+        <a href="/provider/dashboard">Dashboard</a>
+        <a href="/provider/profile" class="active">My Profile</a>
+        <a href="/provider/products">Manage Products</a>
+        <a href="/provider/reviews">Reviews</a>
+    </nav>
 
 </aside>
 
@@ -166,6 +196,12 @@
         <#if successMessage??>
             <div class="success" role="status">
                 ${successMessage}
+            </div>
+        </#if>
+
+        <#if errorMessage??>
+            <div class="error" role="alert">
+                ${errorMessage}
             </div>
         </#if>
 
@@ -212,6 +248,49 @@
                       name="description">${provider.description!''}</textarea>
 
             <button type="submit">Save Profile</button>
+
+        </form>
+
+    </section>
+
+    <section class="card danger-zone">
+
+        <h2>Delete Provider Profile</h2>
+
+        <p>
+            Permanently remove your provider profile from
+            FIT DI$TRICT. Your profile cannot be deleted
+            while associated products or subscriptions exist.
+        </p>
+
+        <p>
+            <strong>This action cannot be undone.</strong>
+        </p>
+
+        <form action="/provider/profile/delete"
+              method="post"
+              onsubmit="return confirm('Are you sure you want to delete your provider profile?');">
+
+            <#if _csrf??>
+                <input type="hidden"
+                       name="${_csrf.parameterName}"
+                       value="${_csrf.token}">
+            </#if>
+
+            <label for="confirmation">
+                Type DELETE to confirm
+            </label>
+
+            <input type="text"
+                   id="confirmation"
+                   name="confirmation"
+                   placeholder="DELETE"
+                   autocomplete="off"
+                   required>
+
+            <button type="submit" class="delete-button">
+                Delete Provider Profile
+            </button>
 
         </form>
 
