@@ -394,4 +394,209 @@ Each product belongs to one provider. Each review belongs to one customer and on
 
 ## GitHub Issues and User Stories
 
-*The team will add links to the GitHub issues associated with the implemented use cases.*
+
+---
+
+# Final Iteration — MVC Implementation
+
+**Updated:** December 7, 2026  
+**Project:** Fit District — CSC 340 Team 6
+
+## MVC Architecture
+
+The final Fit District application uses Spring Boot MVC, FreeMarker, Spring Security, Spring Data JPA, Hibernate, and Neon PostgreSQL.
+
+Browser requests are handled by MVC controllers. Services perform business operations, repositories retrieve and store data, and FreeMarker templates render dynamic application pages.
+
+## Customer Use Case Mapping
+
+**Responsible Team Member:** Cameron Wilkerson
+
+| Use Case | HTTP Method | MVC Route | Controller | View |
+| --- | --- | --- | --- | --- |
+| US-1 Register customer | GET, POST | /customers/register | CustomerPageController | customer-register.ftlh |
+| US-1 Manage profile | GET, POST | /customers/profile/{id} | CustomerPageController | customer-profile.ftlh |
+| US-2 Browse products | GET | /customers/products | CustomerProductPageController | customer-products.ftlh |
+| US-3 View subscriptions | GET | /customers/subscriptions | CustomerSubscriptionPageController | customer-subscriptions.ftlh |
+| US-3 Subscribe | POST | /customers/subscriptions/subscribe | CustomerSubscriptionPageController | Redirect to subscriptions |
+| US-3 Unsubscribe | POST | /customers/subscriptions/unsubscribe | CustomerSubscriptionPageController | Redirect to subscriptions |
+| US-4 View reviews | GET | /customers/reviews | CustomerReviewPageController | customer-reviews.ftlh |
+| US-4 Submit review | POST | /customers/reviews/submit | CustomerReviewPageController | Redirect to reviews |
+| US-5 View purchase history | GET | /customers/orders | CustomerOrderPageController | customer-orders.ftlh |
+| US-5 Purchase clothing | POST | /customers/orders/purchase | CustomerOrderPageController | Redirect to purchase history |
+
+## Customer Service and Repository Mapping
+
+| Use Case | Service | Repository |
+| --- | --- | --- |
+| Profile management | CustomerService | CustomerRepository |
+| Product browsing | ProductService | ProductRepository |
+| Provider subscriptions | SubscriptionService, ProviderService | SubscriptionRepository, ProviderRepository |
+| Customer reviews | ReviewService, ProductService | ReviewRepository, ProductRepository |
+| Purchases and purchase history | PurchaseOrderService | PurchaseOrderRepository, EntityManager |
+
+## Provider Use Case Mapping
+
+**Responsible Team Member:** RJ Hester
+
+| Use Case | HTTP Method | MVC Route | Controller |
+| --- | --- | --- | --- |
+| US-20 Register provider | GET, POST | /provider/register | ProviderProfileController |
+| US-20 Manage profile | GET, POST | /provider/profile | ProviderProfileController |
+| US-20 Remove profile | POST | /provider/profile/delete | ProviderProfileController |
+| US-21 Create products | POST | /provider/products | ProviderMvcController |
+| US-22 View products | GET | /provider/products | ProviderMvcController |
+| US-22 Edit products | GET, POST | /provider/products/{id}/edit | ProviderMvcController |
+| US-22 Delete products | POST | /provider/products/{id}/delete | ProviderMvcController |
+| US-23 View customer activity | GET | /provider/dashboard | ProviderDashboardController |
+| US-24 View reviews | GET | /provider/reviews | ProviderReviewsController |
+| US-24 Reply to reviews | POST | /provider/reviews/{reviewId}/reply | ProviderReviewsController |
+
+### Provider Views
+
+- provider-register.ftlh
+- provider-profile.ftlh
+- provider-dashboard.ftlh
+- provider-products.ftlh
+- provider-product-edit.ftlh
+- provider-reviews.ftlh
+
+## Administrator Use Case Mapping
+
+**Responsible Team Member:** RJ Hester
+
+| Use Case | HTTP Method | MVC Route | Controller |
+| --- | --- | --- | --- |
+| Administrator dashboard | GET | /admin/dashboard | AdminMvcController |
+| US-30 View customers | GET | /admin/customers | AdminCustomerPageController |
+| US-30 Suspend customer | POST | /admin/customers/{id}/suspend | AdminCustomerPageController |
+| US-30 Activate customer | POST | /admin/customers/{id}/activate | AdminCustomerPageController |
+| US-31 View products | GET | /admin/products | AdminMvcController |
+| US-31 Approve product | POST | /admin/products/{id}/approve | AdminMvcController |
+| US-31 Reject product | POST | /admin/products/{id}/reject | AdminMvcController |
+| US-32 View reviews | GET | /admin/reviews | AdminMvcController |
+| US-32 Approve review | POST | /admin/reviews/{id}/approve | AdminMvcController |
+| US-32 Remove review | POST | /admin/reviews/{id}/remove | AdminMvcController |
+| US-33 View statistics | GET | /admin/statistics | AdminMvcController |
+
+### Administrator Views
+
+- admin-dashboard.ftlh
+- admin-customers.ftlh
+- admin-products.ftlh
+- admin-reviews.ftlh
+- admin-statistics.ftlh
+
+## Authentication
+
+The application uses Spring Security to provide authentication and role-based access.
+
+The login page is available at:
+
+    /login
+
+The login interface is rendered using login.ftlh.
+
+## Purchase Order Entity
+
+The final iteration introduces the PurchaseOrder entity.
+
+Database table:
+
+    purchase_orders
+
+| Attribute | Java Type |
+| --- | --- |
+| id | Long |
+| customerId | Long |
+| productId | Long |
+| productName | String |
+| quantity | int |
+| totalPrice | BigDecimal |
+| orderDate | LocalDateTime |
+| status | String |
+
+PurchaseOrderRepository retrieves customer purchase history in descending order by purchase date.
+
+PurchaseOrderService validates customer status, product approval, quantity, and inventory before completing a purchase.
+
+The service uses a database transaction and pessimistic product locking to coordinate inventory updates and order creation.
+
+Checkout is simulated and does not process real payments.
+
+## Subscription Integration
+
+SubscriptionRepository uses EntityGraph to retrieve the associated provider when loading customer subscriptions.
+
+This prevents lazy-loading errors when FreeMarker displays provider information after the database session has closed.
+
+## Review Moderation Integration
+
+Customers submit product ratings and comments through CustomerReviewPageController.
+
+ReviewService stores the review in PostgreSQL with a pending moderation status.
+
+Administrators can approve or remove reviews through the administrator portal.
+
+Customers can retrieve the current moderation status from their reviews page.
+
+## Local Application Configuration
+
+Required environment variables:
+
+- SPRING_DATASOURCE_URL
+- SPRING_DATASOURCE_USERNAME
+- SPRING_DATASOURCE_PASSWORD
+- APP_ADMIN_USERNAME
+- APP_ADMIN_PASSWORD
+- APP_USER_USERNAME
+- APP_USER_PASSWORD
+- APP_PROVIDER_USERNAME
+- APP_PROVIDER_PASSWORD
+- APP_PROVIDER_EMAIL
+
+Database credentials and account passwords must not be committed to GitHub.
+
+Start the application from the backend-api directory:
+
+    mvn spring-boot:run
+
+Local application:
+
+http://localhost:8080/login
+
+Render deployment:
+
+https://fit-district-api.onrender.com
+
+The Render service must be redeployed from the final integrated code before it represents the completed iteration.
+
+## Observed Customer Test Results
+
+| Test | Observed Result |
+| --- | --- |
+| Customer login | Customer profile successfully loaded |
+| Product browsing | Products retrieved from Neon |
+| Subscription retrieval | Active provider subscription displayed |
+| Purchase creation | Order #1 saved successfully |
+| Purchase total | $67.00 for one hoodie |
+| Inventory update | Hoodie inventory decreased from 20 to 19 |
+| Purchase history | Saved order displayed |
+| Review submission | Review saved with PENDING status |
+
+Additional registration, subscription mutation, authorization, provider, administrator, and performance tests must be completed.
+
+## Known Limitations
+
+- Checkout is simulated.
+- Customer demonstration authentication uses a fixed customer ID.
+- Individual customer authentication and ownership enforcement require improvement.
+- Review eligibility is not restricted to previously purchased products.
+
+## Supporting Documentation
+
+- [Main Project README](../README.md)
+- [Software Requirements Specification](../docs/FitDistrictSRS.md)
+- [UML Class Diagrams](../docs/FitDistrict-UML.md)
+- [Requirements Testing Plan](../docs/TestingPlan.md)
+

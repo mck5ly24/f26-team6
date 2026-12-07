@@ -1,14 +1,16 @@
-
 package com.example.Fit.District.config;
 
 import jakarta.servlet.DispatcherType;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -16,86 +18,227 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.context.annotation.Profile;
 
 @Profile("!demo")
 @Configuration
 public class SecurityConfig {
 
+    // API authentication for terminal testing
     @Bean
+    @Order(1)
+    public SecurityFilterChain apiSecurityFilterChain(
+            HttpSecurity http) throws Exception {
+
+        http
+                .securityMatcher("/api/**")
+
+                .csrf(csrf -> csrf.disable())
+
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS))
+
+                .authorizeHttpRequests(auth -> auth
+
+                        // Administrator API
+                        .requestMatchers("/api/admin/**")
+                        .hasRole("ADMIN")
+
+                        // Provider replies
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/provider-replies/provider/*/review/*")
+                        .hasAnyRole("PROVIDER", "ADMIN")
+
+                        .requestMatchers("/api/provider-replies/**")
+                        .authenticated()
+
+                        // Provider management
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/providers",
+                                "/api/providers/")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/providers/*")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/providers/*")
+                        .hasRole("ADMIN")
+
+                        // Provider customer activity
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/providers/*/customer-activity")
+                        .hasRole("PROVIDER")
+
+                        // Product management
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/products/provider/*",
+                                "/api/providers/*/products")
+                        .hasRole("PROVIDER")
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/products/*")
+                        .hasRole("PROVIDER")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/products/*")
+                        .hasRole("PROVIDER")
+
+                        // Public provider and product listings
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/providers/**",
+                                "/api/products/**")
+                        .permitAll()
+
+                        // All other API endpoints
+                        .anyRequest()
+                        .authenticated())
+
+                .httpBasic(Customizer.withDefaults());
+
+        return http.build();
+    }
+
+    // Website authentication
+    @Bean
+    @Order(2)
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
 
         http
-            // Current project configuration for API testing
-            .csrf(AbstractHttpConfigurer::disable)
 
-            .authorizeHttpRequests(auth -> auth
+                // Website authorization
+                .authorizeHttpRequests(auth -> auth
 
-                // Allow error dispatches
-                .dispatcherTypeMatchers(DispatcherType.ERROR)
-                .permitAll()
+                        .dispatcherTypeMatchers(DispatcherType.ERROR)
+                        .permitAll()
 
-                // Public customer registration
-                .requestMatchers(
-                    HttpMethod.GET,
-                    "/customers/register"
-                ).permitAll()
+                        // Public login and static resources
+                        .requestMatchers(
+                                "/",
+                                "/login",
+                                "/error",
+                                "/styles.css",
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/script.js",
+                                "/favicon.ico")
+                        .permitAll()
 
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/customers/register"
-                ).permitAll()
+                        // Public customer registration
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/customers/register")
+                        .permitAll()
 
-                // Public error page
-                .requestMatchers("/error")
-                .permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/customers/register")
+                        .permitAll()
 
-                // Static resources
-                .requestMatchers(
-                    "/styles.css",
-                    "/images/**",
-                    "/script.js",
-                    "/favicon.ico"
-                ).permitAll()
+                        // Administrator portal
+                        .requestMatchers("/admin/**")
+                        .hasRole("ADMIN")
 
-                // Administrator endpoints
-                .requestMatchers("/api/admin/**")
-                .hasRole("ADMIN")
+                        // Provider portal
+                        .requestMatchers("/provider/**")
+                        .hasRole("PROVIDER")
 
-                // Provider replies: POST restricted
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/provider-replies/provider/*/review/*"
-                ).hasAnyRole("PROVIDER", "ADMIN")
+                        // Customer portal
+                        .requestMatchers("/customers/**")
+                        .hasRole("USER")
 
-                // Provider reply reads require authentication
-                .requestMatchers("/api/provider-replies/**")
-                .authenticated()
+                        .anyRequest()
+                        .authenticated())
 
-                // Existing development endpoints
-                .requestMatchers("/api/providers/**")
-                .permitAll()
+                // Custom website login
+                .formLogin(form -> form
 
-                .requestMatchers("/api/products/**")
-                .permitAll()
+                        .loginPage("/login")
 
-                // Customer profile requires USER role
-                .requestMatchers("/customers/profile/**")
-                .hasRole("USER")
+                        .loginProcessingUrl("/login")
 
-                // Other endpoints require authentication
-                .anyRequest()
-                .authenticated()
-            )
+                        .failureUrl("/login?error")
 
-            .httpBasic(Customizer.withDefaults());
+                        .successHandler(
+                                (request, response, authentication) -> {
+
+                            String destination = "/login";
+
+                            boolean isAdmin = authentication
+                                    .getAuthorities()
+                                    .stream()
+                                    .anyMatch(authority ->
+                                            authority.getAuthority()
+                                                    .equals("ROLE_ADMIN"));
+
+                            boolean isProvider = authentication
+                                    .getAuthorities()
+                                    .stream()
+                                    .anyMatch(authority ->
+                                            authority.getAuthority()
+                                                    .equals("ROLE_PROVIDER"));
+
+                            boolean isCustomer = authentication
+                                    .getAuthorities()
+                                    .stream()
+                                    .anyMatch(authority ->
+                                            authority.getAuthority()
+                                                    .equals("ROLE_USER"));
+
+                            if (isAdmin) {
+
+                                destination = "/admin/dashboard";
+
+                            } else if (isProvider) {
+
+                                destination = "/provider/dashboard";
+
+                            } else if (isCustomer) {
+
+                                // Temporary demo customer destination
+                                destination = "/customers/profile/6";
+                            }
+
+                            response.sendRedirect(
+                                    request.getContextPath()
+                                            + destination);
+                        })
+
+                        .permitAll())
+
+                // Secure website logout
+                .logout(logout -> logout
+
+                        .logoutUrl("/logout")
+
+                        .logoutSuccessUrl("/login?logout")
+
+                        .invalidateHttpSession(true)
+
+                        .clearAuthentication(true)
+
+                        .deleteCookies("JSESSIONID")
+
+                        .permitAll());
 
         return http.build();
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
+
         return new BCryptPasswordEncoder();
     }
 
@@ -127,7 +270,6 @@ public class SecurityConfig {
         return new InMemoryUserDetailsManager(
                 admin,
                 regularUser,
-                provider
-        );
+                provider);
     }
 }

@@ -1,231 +1,354 @@
+
 # Software Requirements Specification
 
 **Project Name:** Fit District  
 **Team:** Cameron Wilkerson and RJ Hester  
 **Course:** CSC 340  
-**Version:** 1.0  
-**Date:** 2026-09-16  
+**Version:** 2.0 — Final Iteration  
+**Date:** 2026-12-07  
 
 ---
 
 ## 1. Overview
 
-**Vision.** Fit District is designed for online clothing shoppers who want an easier way to discover clothing from multiple retail providers. The platform brings clothing offerings from different providers together in one place so customers can discover, compare, and save while shopping.
+### Vision
 
-**Glossary**
-- **Customer:** A user who browses clothing and interacts with clothing providers.
-- **Provider:** A retail store or seller that offers clothing through Fit District.
-- **Service:** A clothing offering or collection made available by a provider.
-- **Subscription:** A connection that allows a customer to subscribe to an available service.
-- **Review:** Feedback and a rating submitted by a customer about their shopping experience.
+Fit District is an online clothing marketplace designed to help customers discover clothing from multiple retail providers in one application.
 
-**Primary Users / Roles**
-- **Customer (Online Shopper):** Browses clothing, subscribes to available services, and writes reviews for subscribed services.
-- **Provider (Retail Store):** Creates and manages clothing offerings, views customer statistics, and responds to reviews.
+The platform allows customers to discover products, compare clothing offerings, subscribe to retailers, make simulated purchases, and share product reviews.
 
-**Scope (this semester).**
-- Customer and provider account/profile management.
-- Providers can create and manage clothing offerings.
-- Customers can browse clothing from multiple providers.
-- Customers can search and filter available clothing.
-- Customers can subscribe to available services.
-- Customers can write reviews for subscribed services.
-- Providers can view customer statistics.
-- Providers can reply to customer reviews.
-- Application data will be stored persistently.
+### Glossary
 
-**Out of scope (deferred).**
-- Direct payment processing and checkout.
+- **Customer:** A shopper who interacts with clothing providers and purchases products.
+- **Provider:** A retailer or seller offering clothing through Fit District.
+- **Product:** A clothing item offered by a provider.
+- **Subscription:** A relationship allowing a customer to follow a clothing provider.
+- **Review:** A rating and comment submitted by a customer about a product.
+- **Purchase Order:** A persistent record of a simulated customer purchase.
+- **System Administrator:** A user responsible for platform management and content moderation.
+- **Moderation:** The process of approving, rejecting, or removing platform content.
+
+### Primary Users and Roles
+
+- **Customer:** Manages profiles, browses products, subscribes to providers, purchases clothing, and writes reviews.
+- **Provider:** Manages business profiles, products, customer activity, and review responses.
+- **System Administrator:** Manages customer accounts, moderates products and reviews, and monitors platform statistics.
+
+### Project Scope
+
+- Customer and provider profile management.
+- Clothing product creation and management.
+- Customer product browsing.
+- Provider subscriptions.
+- Simulated clothing purchases.
+- Purchase history and inventory updates.
+- Customer reviews and provider responses.
+- Administrator account management.
+- Product and review moderation.
+- Platform statistics.
+- Persistent PostgreSQL database integration.
+- Role-based authentication and authorization.
+
+### Out of Scope
+
+- Real credit card and financial payment processing.
 - Shipping, returns, and refunds.
-- Real-time integration with every online clothing retailer.
-- Large-scale web scraping of external retailer websites.
+- Integration with external retail payment systems.
+- Large-scale web scraping.
 - AI clothing recommendations.
 - Virtual clothing try-on.
-- Native iOS and Android applications.
+- Native mobile applications.
 
 ---
 
-## 2. Functional Requirements (User Stories)
+## 2. Functional Requirements
 
-### 2.1 Customer Stories
+### 2.1 Customer Stories — Cameron Wilkerson
+
+#### US-1 — Manage Customer Profile
+
+**Story:** As a customer, I want to create and modify my profile so that I can maintain accurate account information.
+
+**Acceptance Criteria:**
+
+- Customers can enter valid registration information.
+- Customer profiles are saved in PostgreSQL.
+- Existing customer information can be retrieved.
+- Profile changes persist after refreshing the application.
+
+#### US-2 — View Available Clothing Offerings
+
+**Story:** As a customer, I want to browse clothing products so that I can discover available items from retail providers.
+
+**Acceptance Criteria:**
+
+- The application retrieves products from PostgreSQL.
+- Approved products are displayed to customers.
+- Product names, descriptions, prices, sizes, and inventory are displayed when available.
+- Pending and rejected products are excluded from the customer product listing.
+
+#### US-3 — Subscribe to Providers
+
+**Story:** As a customer, I want to subscribe to clothing providers so that I can follow retailers that interest me.
+
+**Acceptance Criteria:**
+
+- Customers can view available providers.
+- Customers can create provider subscriptions.
+- Existing subscriptions appear under My Subscriptions.
+- Duplicate subscriptions are prevented.
+- Customers can unsubscribe from providers.
+- Subscription changes persist in PostgreSQL.
+
+#### US-4 — Write Reviews
+
+**Story:** As a customer, I want to submit product reviews so that I can share feedback about clothing products.
+
+**Acceptance Criteria:**
+
+- Customers can select an approved product.
+- Customers can submit a rating and review comment.
+- Reviews are saved in PostgreSQL.
+- New reviews receive a pending moderation status.
+- Customers can retrieve their submitted reviews.
+- Administrator moderation status is displayed.
+
+#### US-5 — Purchase Clothing and View Purchase History
+
+**Story:** As a customer, I want to purchase clothing and view previous orders so that I can keep track of my purchases.
+
+**Acceptance Criteria:**
+
+- Customers can select a product and quantity.
+- The system validates product availability and quantity.
+- The total purchase price is calculated using the stored product price.
+- A purchase order is saved in PostgreSQL.
+- Available product inventory decreases by the purchased quantity.
+- Customers receive a purchase confirmation.
+- Customers can view their purchase history.
+- Orders exceeding available inventory are rejected.
+- Inventory updates and order creation occur within a database transaction.
+
+**Implementation Note:** Checkout is simulated and does not perform real financial transactions.
+
 ---
-- **US-1 — Manage Customer Profile**  
-  _Story:_ As a customer, I want to create and modify my customer profile so that I can keep my account information accurate.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Create a customer profile
-    Given the customer has created an account
-    When the customer enters valid profile information
-    Then the system saves the customer profile
 
-  Scenario: Modify a customer profile
-    Given the customer is logged in and has an existing profile
-    When the customer updates valid profile information
-    Then the system saves and displays the updated customer profile
-  ```
+### 2.2 Provider Stories — RJ Hester
 
-  - **US-2 — View Available Clothing Offerings**  
-  _Story:_ As a customer, I want to view available clothing offerings so that I can discover clothing from different providers.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: View available clothing offerings
-    Given the customer is logged into their account
-    When the customer opens the available clothing offerings section
-    Then the system displays the available clothing offerings from providers
-  ```
+#### US-20 — Manage Provider Profile
 
-  - **US-3 — Subscribe to Available Services**  
-  _Story:_ As a customer, I want to subscribe to available services so that I can follow clothing offerings that interest me.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Subscribe to an available service
-    Given the customer is logged into their account
-    And an available service exists
-    When the customer chooses to subscribe to the service
-    Then the system saves the subscription
-    And the service appears in the customer's subscriptions
+**Story:** As a provider, I want to create, modify, or remove my business profile so that my information remains accurate.
 
+**Acceptance Criteria:**
 
-- **US-4 — Write Reviews**  
-  _Story:_ As a customer, I want to write reviews for services I am subscribed to so that I can share feedback about my experience.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Write a review
-    Given the customer is logged into their account
-    And the customer is subscribed to the service
-    When the customer submits a valid review
-    Then the system saves the review
-    And the review is displayed for the service
+- Providers can register business profiles.
+- Providers can retrieve and modify business information.
+- Authorized profile changes persist in PostgreSQL.
+- Profile removal follows the application's supported authorization and deletion rules.
+
+#### US-21 — Create Products
+
+**Story:** As a provider, I want to create clothing products so that customers can discover my merchandise.
+
+**Acceptance Criteria:**
+
+- Providers can enter product information.
+- Products are associated with the correct provider.
+- Product information is saved in PostgreSQL.
+- Products are available for administrator moderation.
+
+#### US-22 — Manage Products
+
+**Story:** As a provider, I want to update or remove products so that customers receive accurate product information.
+
+**Acceptance Criteria:**
+
+- Providers can view their existing products.
+- Providers can update product descriptions, prices, and inventory.
+- Authorized providers can remove their products.
+- Product changes persist in PostgreSQL.
+
+#### US-23 — View Customer Activity
+
+**Story:** As a provider, I want to view customer activity so that I can understand engagement with my business.
+
+**Acceptance Criteria:**
+
+- Providers can access their dashboard.
+- Available customer activity statistics are retrieved from PostgreSQL.
+- Statistics reflect supported customer interactions associated with the provider.
+
+#### US-24 — Reply to Reviews
+
+**Story:** As a provider, I want to respond to customer reviews so that I can address customer feedback.
+
+**Acceptance Criteria:**
+
+- Providers can view reviews associated with their products.
+- Providers can submit review responses.
+- Responses are saved in PostgreSQL.
+- Responses remain associated with the corresponding reviews.
+
 ---
-2.2 Provider Stories
-- **US-20 — Manage Provider Profile**  
-  _Story:_ As a provider, I want to create, modify, or remove my provider profile, so that I can keep my business information accurate and up to date.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Provider updates their profile
-    Given the provider is logged into their account
-    When the provider updates their profile or business information
-    Then the updated information should be saved and displayed on their provider profile
-  ```
 
-- **US-21 — Create Products**  
-  _Story:_ As a provider, I want to create products, so that customers can view the clothing items I have available.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Provider adds a new product
-    Given the provider is logged into their account
-    When the provider enters the product name, description, image, price, size, and other relevant information
-    Then the new product should be added and made available for customers to view
-  ```
+### 2.3 System Administrator Stories — RJ Hester
 
-- **US-22 — Manage Products**  
-  _Story:_ As a provider, I want to update or remove my products, so that customers receive accurate information about my available products.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Provider manages an existing product
-    Given the provider has an existing product
-    When the provider updates its price, availability, size, or other product details
-    Then the changes should be saved and displayed to customers
-  ```
+#### US-30 — Manage User Access
 
-- **US-23 — View Customer Activity**  
-  _Story:_ As a provider, I want to view customer activity related to my products, so that I can understand customer interest and feedback.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Provider views customer activity
-    Given customers have interacted with the provider's products
-    When the provider views the customer activity for their products
-    Then the provider should be able to see views, favorites, and reviews related to those products
-  ```
+**Story:** As a system administrator, I want to manage customer accounts so that I can enforce platform rules.
 
-- **US-24 — Reply to Reviews**  
-  _Story:_ As a provider, I want to reply to customer reviews, so that I can respond to customer feedback about my products.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Provider replies to a review
-    Given a customer has left a review on a provider's product
-    When the provider submits a response to the review
-    Then the response should be displayed with the customer's review
-  ```
-  2.3 SysAdmin Stories
-- **US-30 — Manage User Access**  
-  _Story:_ As a sysadmin, I want to manage customer and provider accounts, so that I can maintain proper access and enforce platform rules.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Admin manages a user account
-    Given the sysadmin is logged into an admin account
-    When the sysadmin updates permissions, suspends an account, or removes an account
-    Then the user's account access should be updated accordingly
-  ```
+**Acceptance Criteria:**
 
-- **US-31 — Moderate Products**  
-  _Story:_ As a sysadmin, I want to review and manage product listings, so that products follow Fit District's guidelines.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Admin moderates a product listing
-    Given a product listing exists on Fit District
-    When the sysadmin reviews, approves, edits, or removes the product listing
-    Then the product listing should reflect the sysadmin's action and comply with Fit District's guidelines
-  ```
+- Administrators can view customer accounts.
+- Administrators can modify supported account statuses.
+- Account status changes persist in PostgreSQL.
+- Restricted accounts should be prevented from performing prohibited operations.
 
-- **US-32 — Moderate Reviews**  
-  _Story:_ As a sysadmin, I want to moderate customer reviews and reports, so that inappropriate or fraudulent content can be handled.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Admin moderates a customer review
-    Given a customer review or report has been submitted
-    When the sysadmin reviews the content and determines that action is needed
-    Then the sysadmin should be able to remove the review or handle the submitted report
-  ```
+#### US-31 — Moderate Products
 
-- **US-33 — View Usage Statistics**  
-  _Story:_ As a sysadmin, I want to view platform usage statistics, so that I can monitor activity across Fit District.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Admin views platform statistics
-    Given the platform has recorded user and product activity
-    When the sysadmin opens the platform statistics
-    Then the sysadmin should be able to view popular products, trending brands, customer activity, provider activity, sales activity, and overall site usage
-  ```
+**Story:** As a system administrator, I want to moderate product listings so that available products follow platform guidelines.
+
+**Acceptance Criteria:**
+
+- Administrators can view submitted products.
+- Administrators can approve or reject product listings.
+- Moderation decisions persist in PostgreSQL.
+- Only approved products appear on the customer product browsing page.
+
+#### US-32 — Moderate Reviews
+
+**Story:** As a system administrator, I want to moderate customer reviews so that inappropriate content can be handled.
+
+**Acceptance Criteria:**
+
+- Administrators can view customer reviews.
+- Administrators can update supported review moderation statuses.
+- Administrators can remove inappropriate reviews.
+- Review moderation decisions persist in PostgreSQL.
+- Customers can retrieve the updated moderation status of their reviews.
+
+#### US-33 — View Usage Statistics
+
+**Story:** As a system administrator, I want to view platform statistics so that I can monitor application activity.
+
+**Acceptance Criteria:**
+
+- Administrators can access the statistics dashboard.
+- Available customer, provider, product, subscription, and review metrics are displayed.
+- Statistics are calculated using corresponding database records.
+
+---
+
 ## 3. Non-Functional Requirements
-  
-  - **Performance:** At least 95% of normal page requests should load within 3 seconds.
 
-- **Reliability:** Customer profiles, provider profiles, subscriptions, clothing offerings, and reviews should remain saved after the application is restarted.
+### Performance
 
-- **Security:** 100% of user passwords must be stored securely and must not be stored as plain text.
+- At least 95% of normal page requests should complete within three seconds.
+- Product browsing and purchase operations should provide reasonable response times.
+- Performance results must be recorded during testing.
 
-- **Usability:** At least 90% of test users should be able to browse clothing and locate a provider without assistance.
+### Reliability
+
+- Customer profiles, provider profiles, products, subscriptions, purchases, and reviews must persist after application restarts.
+- Invalid purchase requests must not create inconsistent inventory or order records.
+- Database transactions should maintain consistent purchase operations.
+
+### Security
+
+- Authentication is managed using Spring Security.
+- Credentials must not be committed to GitHub.
+- Database and application credentials are configured through environment variables.
+- Protected operations should require appropriate authorization.
+- Customers and providers should not be permitted to modify records belonging to other users.
+- Passwords must not be stored as plain text in the application database.
+
+### Usability
+
+- Application navigation should be consistent across user roles.
+- Required fields should be clearly identified.
+- Successful operations should display confirmation messages.
+- Invalid operations should provide understandable error messages.
+- At least 90% of test users should be able to browse clothing and locate a provider without assistance.
+
+### Maintainability
+
+- The application follows the Model-View-Controller architecture.
+- Controllers, services, repositories, entities, and templates are organized into separate components.
+- Development changes are tracked using GitHub commits, issues, milestones, and pull requests.
 
 ---
 
-## 4. Assumptions, Constraints, and Policies
+## 4. System Architecture and Constraints
 
-- Fit District will support two primary user roles: Customer and Provider.
-- Customers and providers must have an account to access features specific to their role.
-- Only providers can create clothing offerings.
-- Customers must subscribe to a provider before writing a review.
-- Providers can only manage their own profiles and clothing offerings.
-- Providers can reply to reviews associated with their store.
+### Technology Stack
 
-## 5. Milestones (course-aligned)
+- Java 21
+- Spring Boot
+- Spring MVC
+- Spring Security
+- Spring Data JPA
+- Hibernate
+- FreeMarker
+- HTML, CSS, and JavaScript
+- Neon PostgreSQL
+- Maven
+- Docker
+- Render
+- GitHub
 
-- **M1 Requirements** - Complete the Fit District SRS document with Customer, Provider, and SysAdmin user stories and acceptance criteria. Track the requirements through GitHub issues.
+### Architecture
 
-- **M2 High-fidelity prototype** - Create an interactive Fit District prototype that demonstrates the main customer and provider flows.
+Browser → Controller → Service → Repository → PostgreSQL
 
-- **M3 Design** - Develop the architecture, database schema, and API outline for the Fit District system.
+FreeMarker templates generate the customer, provider, and administrator interfaces using information supplied by MVC controllers.
 
-- **M4 Backend API** - Implement and test the key backend API endpoints needed for Fit District.
+### System Policies
 
-- **M5 Increment** - Complete at least two Fit District use cases end-to-end.
+- Only approved products are displayed in customer product browsing.
+- Purchase quantities must be positive and must not exceed available inventory.
+- Product prices are retrieved from the database when calculating purchase totals.
+- Customer reviews are submitted for administrator moderation.
+- Providers should only manage their own products and profiles.
+- Administrator functionality should require administrator authorization.
 
-- **M6 Final** - Complete the Fit District system, testing, and project documentation.
+### Known Implementation Limitations
 
-## 6. Change Management
+- Checkout is simulated rather than connected to a real payment processor.
+- The current customer demonstration account uses a fixed customer ID.
+- Individual customer authentication and record ownership enforcement require further improvement.
+- Review eligibility is not currently restricted to customers who previously purchased or subscribed to the associated offering.
+- Final security, performance, provider, and administrator testing remains necessary.
 
-Changes to Fit District requirements will be tracked through GitHub issues and linked pull requests. Team members will create or update issues when requirements or user stories need to be changed.
+---
 
-Major changes to the system requirements, user stories, or acceptance criteria should also be reflected in this SRS document to keep the project documentation up to date.
-- The application will use persistent storage to save user and application data.
-- The project will be developed within the requirements and timeframe of the CSC 340 course.
+## 5. Course Milestones
+
+- **M1 Requirements:** Define requirements, actors, and user stories.
+- **M2 High-Fidelity Prototype:** Develop customer and provider interfaces.
+- **M3 Design:** Establish architecture, entities, and database relationships.
+- **M4 Backend API:** Implement persistent backend functionality.
+- **M5 Increment:** Connect application interfaces to backend operations.
+- **M6 Final Iteration:** Integrate application functionality, complete testing, update documentation, and prepare the final demonstration.
+
+---
+
+## 6. Requirements Testing
+
+The functional and non-functional requirements are evaluated using the final requirements testing plan.
+
+See [TestingPlan.md](TestingPlan.md) for test scenarios, expected outcomes, observed results, and remaining tests.
+
+The presence of an implementation does not establish that every acceptance criterion has passed testing.
+
+## 7. Change Management
+
+Requirements changes are documented through GitHub issues, commits, milestones, and pull requests.
+
+The SRS, UML class diagram, testing plan, and README files should be updated whenever significant implementation changes occur.
+
+## 8. Supporting Documentation
+
+- [UML Class Diagram](FitDistrict-UML.md)
+- [Requirements Testing Plan](TestingPlan.md)
+- [Main Project README](../README.md)
+- [Backend Documentation](../backend-api/README.md)

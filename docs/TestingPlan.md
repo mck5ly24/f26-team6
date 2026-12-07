@@ -1,137 +1,285 @@
-# FIT DI$TRICT Testing Plan
 
-**Project Name:** FIT DI$TRICT — CSC 340 Team 6  
-**Version:** 1.0  
-**Date:** December 1, 2026  
-**Purpose:** Verify that FIT DI$TRICT supports customer subscriptions, provider product management, and administrative product moderation. This plan also evaluates performance, security, privacy, usability, and data persistence.
+# FIT DI$TRICT — Final Requirements Testing Plan
+
+**Project Name:** Fit District — CSC 340 Team 6  
+**Version:** 2.0  
+**Date:** December 7, 2026  
+**Team Members:** Cameron Wilkerson and RJ Hester
+
+**Purpose:** Verify the functionality of Fit District across customer, provider, and system administrator roles. This testing plan evaluates functional requirements, database persistence, security, performance, and usability.
 
 ## Actors
-- Provider P: P1 manages a fitness business profile and its products; P2 is a separate provider used for authorization testing.
-- Customer C: C1 browses fitness offerings, manages a profile, and manages subscriptions.
-- Service S: A fitness product or service offered by a provider through FIT DI$TRICT.
-- SysAdmin A: A1 reviews submitted products and approves or rejects them.
+
+- Customer C1: A shopper who browses clothing, manages a profile, subscribes to providers, purchases products, and submits reviews.
+- Provider P1: A clothing retailer who manages a business profile, products, customer activity, and reviews.
+- Provider P2: A separate retailer used for authorization testing.
+- Product S1: A clothing item offered by a provider.
+- System Administrator A1: An administrator responsible for account management, product moderation, review moderation, and platform statistics.
 
 ## Test Environment
-- Spring Boot backend, FreeMarker web interface, Spring Security, and PostgreSQL (Neon).
-- Local application or deployed Render instance: https://fit-district-api.onrender.com.
-- Browser for UI testing and EchoAPI for REST endpoint testing.
-- Use authorized test accounts and disposable test records. Reset test data between scenarios when necessary.
-- Record actual outcomes and Pass/Fail after execution; all scenarios below are planned tests, not verified results.
+
+- Java 21-compatible Spring Boot application
+- Spring MVC and FreeMarker
+- Spring Security
+- Neon PostgreSQL database
+- Local application: http://localhost:8080
+- GitHub repository: https://github.com/mck5ly24/f26-team6
+
+Use authorized demonstration accounts and disposable test records. Record actual results after executing each scenario.
 
 ## Use Cases
 
-#### 1. Customer: US-CUST-001 — Register & manage profile
-1. Customer C1 logs in for the first time and creates a profile.
-2. C1 edits their profile to add preferences.
-3. C1 exits and logs in again.
-4. **Expected outcome:** The saved profile information and preferences persist and belong to C1.
+### 1. Customer — Create and Modify Customer Profile
 
-#### 2. Customer: Browse fitness offerings
-1. C1 opens the offerings page.
-2. C1 selects an approved fitness product and views its details.
-3. **Expected outcome:** Approved offerings display accurate product information; rejected or pending products are not available for customer subscription.
+1. C1 opens the customer registration page.
+2. C1 enters valid profile information.
+3. C1 submits the registration form.
+4. C1 opens the customer profile page.
+5. C1 updates their personal information and shopping preferences.
+6. C1 saves the changes and refreshes the page.
 
-#### 3. Customer: Create a subscription
-1. C1 selects an available fitness offering.
-2. C1 completes the subscription workflow using valid test data.
-3. **Expected outcome:** A subscription is saved and appears in C1's subscription list.
+**Expected Outcome:** Customer information is stored in PostgreSQL and updated information remains available after refreshing.
 
-#### 4. Customer: Manage subscriptions
-1. C1 opens their subscriptions page and selects an existing subscription.
-2. C1 uses the supported cancellation or management action.
-3. **Expected outcome:** The subscription reflects the requested change and remains consistent after refreshing the page.
+### 2. Customer — View Available Products
 
-#### 5. Provider: Manage business profile
-1. P1 opens the provider profile and updates business name, contact name, email, phone, or description.
-2. P1 saves the changes and refreshes the page.
-3. **Expected outcome:** Valid changes persist in PostgreSQL; invalid input is rejected without corrupting existing data.
+1. C1 logs into Fit District.
+2. C1 selects Products from the navigation menu.
+3. C1 views available clothing products.
+4. C1 examines product names, descriptions, prices, sizes, and inventory.
+5. Verify that products awaiting approval or rejected by the administrator are not displayed.
 
-#### 6. Provider: Create a product
-1. P1 opens the provider product management page and submits a new product with valid information.
-2. Verify creation using `POST /api/providers/{providerId}/products` and retrieval using `GET /api/providers/{providerId}/products` when testing the API directly.
-3. Submit a second request that omits a required field.
-4. **Expected outcome:** The valid product is saved under P1 and is available for moderation. Invalid data is rejected without creating an incomplete product.
+**Expected Outcome:** Approved products are retrieved from PostgreSQL and displayed with accurate product information.
 
-#### 7. Provider: Update and delete a product
-1. P1 selects an existing product and edits its information.
-2. Verify the updated data using `PUT /api/products/{id}` and `GET /api/products/{id}` when testing the API directly.
-3. P1 deletes a disposable product using the supported UI action or `DELETE /api/products/{id}`.
-4. **Expected outcome:** Updated information persists; the deleted product no longer appears in the provider's product list.
+### 3. Customer — Subscribe to Providers
 
-#### 8. SysAdmin: Approve a product
-1. A1 identifies a product awaiting moderation.
-2. A1 approves it using `POST /api/admin/products/{id}/approve` or the corresponding UI action if available.
-3. **Expected outcome:** Product status becomes `APPROVED` and remains approved after retrieval; the product is eligible for customer discovery.
+1. C1 navigates to the Subscriptions page.
+2. C1 selects an available clothing provider.
+3. C1 clicks Subscribe.
+4. C1 verifies that the provider appears under My Subscriptions.
+5. C1 refreshes the page.
+6. C1 attempts to subscribe to the same provider again.
+7. C1 unsubscribes from the provider.
 
-#### 9. SysAdmin: Reject a product
-1. A1 identifies a separate product awaiting moderation.
-2. A1 rejects it using `POST /api/admin/products/{id}/reject` or the corresponding UI action if available.
-3. **Expected outcome:** Product status becomes `REJECTED` and the product is unavailable for new customer subscriptions.
+**Expected Outcome:** Subscriptions are saved in PostgreSQL, duplicate subscriptions are prevented, and unsubscribe operations are reflected in the database.
+
+### 4. Customer — Purchase Clothing
+
+1. C1 navigates to Products.
+2. C1 selects the FIT DI$TRICT Black Hoodie.
+3. C1 enters a quantity of one.
+4. C1 clicks Purchase.
+5. C1 receives a purchase confirmation.
+6. C1 opens Purchase History.
+7. C1 verifies the product name, quantity, total price, and order status.
+8. C1 returns to Products and verifies that inventory decreased by one.
+9. Attempt to purchase more units than are available.
+
+**Expected Outcome:** A purchase order is stored in PostgreSQL, the correct total is calculated, inventory decreases, and invalid quantities are rejected.
+
+**Implementation Note:** The purchase workflow simulates checkout. No real payment processing is performed.
+
+### 5. Customer — Write Reviews
+
+1. C1 navigates to Reviews.
+2. C1 selects an available product.
+3. C1 selects a rating between one and five.
+4. C1 enters a review comment.
+5. C1 submits the review.
+6. C1 refreshes the page and verifies the saved review.
+7. A1 reviews the submitted review through the administrator portal.
+
+**Expected Outcome:** The review is saved in PostgreSQL with a pending moderation status. The administrator can review its content and update its moderation status.
+
+### 6. Provider — Create, Modify, and Remove Provider Profile
+
+1. P1 opens the provider registration page.
+2. P1 enters valid business and contact information.
+3. P1 submits the provider profile.
+4. P1 opens the provider profile page.
+5. P1 updates the business description or contact information.
+6. P1 saves the changes.
+7. Test profile removal using a disposable provider account.
+
+**Expected Outcome:** Provider information is created and updated in PostgreSQL. Authorized profile removal follows the application's supported deletion rules.
+
+### 7. Provider — Create Products
+
+1. P1 logs into the provider portal.
+2. P1 opens the product management page.
+3. P1 enters a clothing product name, description, price, size, and inventory.
+4. P1 submits the product.
+5. P1 verifies the new product appears in the product list.
+6. A1 reviews the submitted product.
+
+**Expected Outcome:** The product is saved under the correct provider and becomes available for administrator moderation.
+
+### 8. Provider — Manage Products
+
+1. P1 opens the product management page.
+2. P1 selects an existing product.
+3. P1 changes its price, description, or inventory.
+4. P1 saves the changes and refreshes the page.
+5. P1 removes a disposable product.
+
+**Expected Outcome:** Updated product information persists in PostgreSQL. Removed products are no longer available through the applicable product listing.
+
+### 9. Provider — View Customer Activity
+
+1. P1 opens the provider dashboard.
+2. P1 examines the available customer activity statistics.
+3. C1 performs a supported customer interaction, such as subscribing or submitting a review.
+4. P1 refreshes the dashboard.
+
+**Expected Outcome:** The dashboard retrieves available customer activity information associated with P1 and reflects relevant database changes.
+
+### 10. Provider — Reply to Reviews
+
+1. P1 opens the provider reviews page.
+2. P1 selects a customer review associated with their products.
+3. P1 enters and submits a response.
+4. P1 refreshes the reviews page.
+
+**Expected Outcome:** The provider response is saved in PostgreSQL and remains associated with the correct customer review.
+
+### 11. System Administrator — Manage User Access
+
+1. A1 logs into the administrator portal.
+2. A1 opens customer account management.
+3. A1 selects a disposable customer account.
+4. A1 changes the account status using the available management controls.
+5. A1 refreshes the customer list.
+6. Test whether a restricted account is prevented from performing protected operations.
+
+**Expected Outcome:** Account status changes persist in PostgreSQL. Restricted accounts cannot perform operations prohibited by their account status.
+
+### 12. System Administrator — Moderate Products
+
+1. A1 opens the product moderation page.
+2. A1 selects a product awaiting approval.
+3. A1 approves the product.
+4. C1 opens the customer products page and verifies its visibility.
+5. A1 rejects a separate disposable product.
+6. C1 refreshes the products page.
+
+**Expected Outcome:** Approved products become available to customers. Rejected and pending products remain unavailable for customer purchases.
+
+### 13. System Administrator — Moderate Reviews
+
+1. A1 opens the administrator reviews page.
+2. A1 locates a review submitted by C1.
+3. A1 approves the review.
+4. C1 refreshes the customer reviews page.
+5. A1 removes an inappropriate disposable test review.
+
+**Expected Outcome:** Review moderation changes persist in PostgreSQL and are reflected in the relevant review interfaces.
+
+### 14. System Administrator — View Usage Statistics
+
+1. A1 opens the administrator statistics dashboard.
+2. A1 examines the available customer, provider, product, subscription, and review statistics.
+3. Perform a supported test operation that changes a displayed metric.
+4. A1 refreshes the dashboard.
+
+**Expected Outcome:** Available platform statistics accurately reflect the corresponding database records.
 
 ## CROSS-CUTTING TEST SCENARIOS (Non-Functional Requirements)
 
 ### Performance Requirements
 
-**Scenario P1: Discover page response time ≤ 1.5 seconds**
-- **Setup:** Server under typical load with 5 active providers and at least 10 services.
-- **Steps:**
-  1. Measure the offerings page load time using browser developer tools.
-  2. Repeat 10 times under comparable conditions after server warm-up.
-- **Expected Outcome:** At least 95% of requests complete within 1.5 seconds. With 10 measurements, all 10 must meet the threshold.
+**Scenario P1: Product browsing response time**
 
-**Scenario P2: Provider product management response time**
-- **Setup:** Authenticated provider with at least 10 products on a warmed-up server.
-- **Steps:**
-  1. Measure the product list response time across 10 requests.
-  2. Create and update disposable products across 10 requests for each operation; verify the saved records.
-- **Expected Outcome:** As a proposed target, at least 95% of requests for each operation complete within 2 seconds without failed writes or duplicate records.
+- Setup: Running application with available clothing products.
+- Steps:
+  1. Open the customer products page.
+  2. Measure page response time using browser developer tools.
+  3. Repeat ten times after server warm-up.
+- Expected Outcome: At least 95% of requests complete within 1.5 seconds.
 
-### Security & Privacy Requirements
+**Scenario P2: Customer purchase response time**
 
-**Scenario S1: Authentication and role-based access control**
-- **Setup:** Separate Customer, Provider, and SysAdmin test accounts, plus an unauthenticated session.
-- **Steps:**
-  1. Attempt to access protected provider and admin operations without signing in.
-  2. Sign in as C1 and attempt provider product creation and administrative approval.
-  3. Sign in as P1 and attempt administrative approval or rejection.
-  4. Sign in as A1 and perform a valid moderation operation.
-- **Expected Outcome:** Unauthorized requests are denied or redirected to login as appropriate, with no unauthorized data changes. Authorized administrative operations succeed.
+- Setup: Active customer and approved product with sufficient inventory.
+- Steps:
+  1. Submit a valid test purchase.
+  2. Measure the response time.
+  3. Verify the saved order and updated inventory.
+- Expected Outcome: Purchase completes within the proposed two-second target without duplicate orders or inconsistent inventory.
 
-**Scenario S2: Data privacy and ownership protection**
-- **Setup:** Two separate provider accounts and customer test records.
-- **Steps:**
-  1. Sign in as P1 and attempt to edit or delete a product owned by P2 by changing its ID in a direct API request.
-  2. Attempt to access another customer's private profile or subscription using C1's session.
-  3. Inspect returned data for passwords, database credentials, or other unnecessary private information.
-- **Expected Outcome:** Unauthorized access and modifications are denied, private data is not disclosed, and existing records remain unchanged.
+### Security and Privacy Requirements
+
+**Scenario S1: Role-Based Access Control**
+
+- Setup: Customer, provider, and administrator test accounts.
+- Steps:
+  1. Log in as a customer and attempt to access administrator pages.
+  2. Log in as a provider and attempt administrative moderation.
+  3. Attempt to access protected pages without authentication.
+- Expected Outcome: Unauthorized requests are denied or redirected to login.
+
+**Scenario S2: Account and Product Ownership**
+
+- Setup: Separate authorized test customer and provider records.
+- Steps:
+  1. Attempt to access another customer's profile or purchase history.
+  2. Attempt to modify a product belonging to another provider.
+  3. Attempt to modify another customer's subscription or review.
+- Expected Outcome: Unauthorized access and modifications are prevented.
+
+**Known Limitation:** The current customer demonstration login uses a fixed customer ID. Individual customer authentication and ownership enforcement require further verification and improvement.
 
 ### Usability Requirements
 
-**Scenario U1: Customer navigation and subscription workflow**
-- **Setup:** Customer test account and at least one approved offering.
-- **Steps:**
-  1. Navigate from the customer dashboard to offerings, product details, and subscriptions without developer assistance.
-  2. Complete a valid subscription workflow and return to the subscription list.
-- **Expected Outcome:** Navigation labels are understandable, the workflow can be completed without assistance, and the result is clearly visible.
+**Scenario U1: Customer Navigation**
 
-**Scenario U2: Provider product form and validation feedback**
-- **Setup:** Authenticated provider account with access to the product management interface.
-- **Steps:**
-  1. Open the product creation form and omit a required field.
-  2. Submit the form, review the validation feedback, correct the input, and submit again.
-  3. Locate the newly created product and edit it.
-- **Expected Outcome:** Required fields and error messages are understandable, the corrected submission succeeds, and the updated product appears in the provider dashboard.
+- Setup: Customer test account.
+- Steps:
+  1. Navigate to Products, Subscriptions, Purchase History, Reviews, and Profile.
+  2. Complete a test purchase without developer assistance.
+- Expected Outcome: Navigation is understandable, required actions are accessible, and confirmation messages are displayed.
+
+**Scenario U2: Form Validation**
+
+- Setup: Active customer and provider accounts.
+- Steps:
+  1. Submit a form with missing required information.
+  2. Attempt to purchase an invalid quantity.
+  3. Correct the invalid information and submit again.
+- Expected Outcome: Invalid input is rejected with understandable feedback. Valid corrected submissions are accepted.
+
+### Data Persistence Requirements
+
+**Scenario D1: Database Persistence**
+
+- Steps:
+  1. Create or update an authorized test record.
+  2. Refresh the corresponding page.
+  3. Restart the application.
+  4. Retrieve the record again.
+  5. Verify the corresponding PostgreSQL record in Neon.
+- Expected Outcome: Saved data remains available after refreshing and restarting the application.
 
 ## Test Execution Record
 
-| Test | Actual outcome / evidence | Status |
+| Test | Actual Outcome / Evidence | Status |
 | --- | --- | --- |
-| Use cases 1–9 | Record each use case individually during execution | Not run |
-| P1 | Record page load times | Not run |
-| P2 | Record API response times | Not run |
-| S1 | Record access-control results | Not run |
-| S2 | Record ownership and privacy results | Not run |
-| U1 | Record customer workflow results | Not run |
-| U2 | Record provider form results | Not run |
+| Customer profile | Existing customer profile retrieved | Partial |
+| Browse products | Approved clothing products, prices, and stock displayed | Pass for observed browsing |
+| Subscriptions | Existing active subscription displayed | Mutation tests pending |
+| Purchase clothing | Order #1 saved for $67.00; hoodie inventory decreased from 20 to 19 | Pass for observed purchase |
+| Write reviews | Five-star review submitted and retrieved with PENDING status | Pass for observed submission |
+| Provider profile | Final execution required | Pending |
+| Provider product creation | Final execution required | Pending |
+| Provider product management | Final execution required | Pending |
+| Provider customer activity | Final execution required | Pending |
+| Provider review replies | Final execution required | Pending |
+| Administrator user management | Final execution required | Pending |
+| Administrator product moderation | Final execution required | Pending |
+| Administrator review moderation | Final execution required | Pending |
+| Administrator statistics | Final execution required | Pending |
+| Performance scenarios | Measurements required | Pending |
+| Security scenarios | Authorization testing required | Pending |
+| Usability scenarios | Final walkthrough required | Pending |
+| Database persistence | Purchases and reviews retrieved; restart test required | Partial |
 
-**Completion criteria:** Execute all applicable scenarios, document failures and corrective actions, and retest failed scenarios. Confirm the customer workflows, moderation visibility rules, and performance targets against the team's approved requirements before final submission.
+## Completion Criteria
+
+All required use cases must be demonstrated using the final integrated application. Actual test results must be recorded, identified defects corrected, and failed scenarios retested before final submission.
