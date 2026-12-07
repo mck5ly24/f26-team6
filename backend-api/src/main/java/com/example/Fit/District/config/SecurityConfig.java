@@ -1,8 +1,11 @@
+
 package com.example.Fit.District.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -12,7 +15,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.context.annotation.Profile;
 
+@Profile("!demo")
 @Configuration
 public class SecurityConfig {
 
@@ -20,80 +25,89 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
 
-        http
-                .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/api/**"))
+      http
+    .csrf(csrf -> csrf
+        .ignoringRequestMatchers("/api/**"))
 
-                .authorizeHttpRequests(auth -> auth
+    .authorizeHttpRequests(auth -> auth
 
-                        // Administrator endpoints
-                        .requestMatchers("/api/admin/**")
-                        .hasRole("ADMIN")
+        // Allow error dispatches
+        .dispatcherTypeMatchers(DispatcherType.ERROR)
+        .permitAll()
 
-                        // Only providers or admins may submit provider replies
-                        .requestMatchers(
-                                org.springframework.http.HttpMethod.POST,
-                                "/api/provider-replies/provider/*/review/*")
-                        .hasAnyRole("PROVIDER", "ADMIN")
+        // Public customer registration
+        .requestMatchers(HttpMethod.GET, "/customers/register")
+        .permitAll()
 
-                        // Provider reply reads require authentication
-                        .requestMatchers("/api/provider-replies/**")
-                        .authenticated()
+        .requestMatchers(HttpMethod.POST, "/customers/register")
+        .permitAll()
 
-                        // Provider portal requires provider login
-                        .requestMatchers("/provider/**")
-                        .hasRole("PROVIDER")
+        // Public resources
+        .requestMatchers(
+            "/error",
+            "/styles.css",
+            "/images/**",
+            "/script.js",
+            "/favicon.ico")
+        .permitAll()
 
-                        // Only administrators can create, update, or delete providers
-                        .requestMatchers(
-                                org.springframework.http.HttpMethod.POST,
-                                "/api/providers", "/api/providers/")
-                        .hasRole("ADMIN")
+        // Administrator endpoints
+        .requestMatchers("/api/admin/**")
+        .hasRole("ADMIN")
 
-                        .requestMatchers(
-                                org.springframework.http.HttpMethod.PUT,
-                                "/api/providers/*")
-                        .hasRole("ADMIN")
+        // Provider replies
+        .requestMatchers(
+            HttpMethod.POST,
+            "/api/provider-replies/provider/*/review/*")
+        .hasAnyRole("PROVIDER", "ADMIN")
 
-                        .requestMatchers(
-                                org.springframework.http.HttpMethod.DELETE,
-                                "/api/providers/*")
-                        .hasRole("ADMIN")
+        .requestMatchers("/api/provider-replies/**")
+        .authenticated()
 
-                        // Provider information remains publicly readable
-                        .requestMatchers(
-                                org.springframework.http.HttpMethod.GET,
-                                "/api/providers/**")
-                        .permitAll()
+        // Provider portal
+        .requestMatchers("/provider/**")
+        .hasRole("PROVIDER")
 
-                        // Product modifications require provider authentication
-                        .requestMatchers(
-                                org.springframework.http.HttpMethod.POST,
-                                "/api/products/provider/*")
-                        .hasRole("PROVIDER")
+        // Customer profile
+        .requestMatchers("/customers/profile/**")
+        .hasRole("USER")
 
-                        .requestMatchers(
-                                org.springframework.http.HttpMethod.PUT,
-                                "/api/products/*")
-                        .hasRole("PROVIDER")
+        // Provider management
+        .requestMatchers(
+            HttpMethod.POST,
+            "/api/providers", "/api/providers/")
+        .hasRole("ADMIN")
 
-                        .requestMatchers(
-                                org.springframework.http.HttpMethod.DELETE,
-                                "/api/products/*")
-                        .hasRole("PROVIDER")
+        .requestMatchers(HttpMethod.PUT, "/api/providers/*")
+        .hasRole("ADMIN")
 
-                        // Product information remains publicly readable
-                        .requestMatchers(
-                                org.springframework.http.HttpMethod.GET,
-                                "/api/products/**")
-                        .permitAll()
+        .requestMatchers(HttpMethod.DELETE, "/api/providers/*")
+        .hasRole("ADMIN")
 
-                        // Other endpoints require authentication
-                        .anyRequest()
-                        .authenticated())
+        .requestMatchers(HttpMethod.GET, "/api/providers/**")
+        .permitAll()
 
-                .httpBasic(Customizer.withDefaults());
+        // Product management
+        .requestMatchers(
+            HttpMethod.POST,
+            "/api/products/provider/*",
+            "/api/providers/*/products")
+        .hasRole("PROVIDER")
 
+        .requestMatchers(HttpMethod.PUT, "/api/products/*")
+        .hasRole("PROVIDER")
+
+        .requestMatchers(HttpMethod.DELETE, "/api/products/*")
+        .hasRole("PROVIDER")
+
+        .requestMatchers(HttpMethod.GET, "/api/products/**")
+        .permitAll()
+
+        // All other endpoints
+        .anyRequest()
+        .authenticated())
+
+    .httpBasic(Customizer.withDefaults());
         return http.build();
     }
 
