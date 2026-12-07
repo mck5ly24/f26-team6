@@ -16,5 +16,7 @@ public interface SubscriptionRepository
 
     // Check if a customer is already subscribed to a provider
     boolean existsByCustomer_CustomerIdAndProvider_Id(
-            Long customerId, Long providerId);
+        Long customerId, Long providerId);
+        long countByProvider_IdAndStatus(Long providerId, String status);
 }
+
