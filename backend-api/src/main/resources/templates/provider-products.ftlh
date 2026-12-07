@@ -6,6 +6,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Products | Fit District</title>
     <link rel="stylesheet" href="/css/styles.css">
+    <style>
+    .sidebar a {
+        display: block;
+        color: white;
+        text-decoration: none;
+        padding: 15px;
+        margin-bottom: 8px;
+        border-radius: 7px;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+        background: #efc400;
+        color: black;
+    }
+</style>
 </head>
 
 <body>
@@ -16,10 +32,11 @@
             <p>Provider Portal</p>
         </div>
 
-        <nav class="sidebar-nav">
-            <a href="/provider/products" class="active">
-                Manage Products
-            </a>
+        <nav>
+            <a href="/provider/dashboard">Dashboard</a>
+            <a href="/provider/profile" class="active">My Profile</a>
+            <a href="/provider/products">Manage Products</a>
+            <a href="/provider/reviews">Reviews</a>
         </nav>
 
         <div class="sidebar-bottom">

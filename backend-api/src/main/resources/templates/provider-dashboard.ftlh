@@ -148,10 +148,10 @@
     <p>Provider Portal</p>
 
     <nav>
-        <a href="/provider/dashboard" class="active">
-            Dashboard
-        </a>
-        <a href="/provider/products">Manage Products</a>
+    <a href="/provider/dashboard" class="active">Dashboard</a>
+    <a href="/provider/profile">My Profile</a>
+    <a href="/provider/products">Manage Products</a>
+    <a href="/provider/reviews">Reviews</a>
     </nav>
 </aside>
 
