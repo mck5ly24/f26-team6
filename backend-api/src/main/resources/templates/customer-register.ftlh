@@ -27,7 +27,7 @@
         <section class="profile-container">
 
             <#if error??>
-                <p role="alert">${error?html}</p>
+                <p role="alert">${error}</p>
             </#if>
 
             <form action="/customers/register" method="post">

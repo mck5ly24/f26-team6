@@ -37,14 +37,14 @@
             <#-- Display success message -->
             <#if success??>
                 <div class="success-message" role="status">
-                    <p>${success?html}</p>
+                    <p>${success}</p>
                 </div>
             </#if>
 
             <#-- Display error message -->
             <#if error??>
                 <div class="error-message" role="alert">
-                    <p>${error?html}</p>
+                    <p>${error}</p>
                 </div>
             </#if>
 
@@ -57,7 +57,7 @@
 
             <p>
                 <strong>Account Status:</strong>
-                ${(customer.accountStatus!'ACTIVE')?html}
+                ${(customer.accountStatus!'ACTIVE')}
             </p>
 
             <form
@@ -83,7 +83,7 @@
                     type="text"
                     id="fullName"
                     name="fullName"
-                    value="${(customer.fullName!'')?html}"
+                    value="${(customer.fullName!'')}"
                     placeholder="Enter your full name"
                     required
                 >
@@ -96,7 +96,7 @@
                     type="email"
                     id="email"
                     name="email"
-                    value="${(customer.email!'')?html}"
+                    value="${(customer.email!'')}"
                     placeholder="Enter your email"
                     required
                 >
@@ -109,7 +109,7 @@
                     type="tel"
                     id="phoneNumber"
                     name="phoneNumber"
-                    value="${(customer.phoneNumber!'')?html}"
+                    value="${(customer.phoneNumber!'')}"
                     placeholder="Enter your phone number"
                 >
 
