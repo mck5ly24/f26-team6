@@ -259,26 +259,59 @@ Use authorized demonstration accounts and disposable test records. Record actual
 
 ## Test Execution Record
 
+
+## Test Execution Record
+
+**Testing Date:** December 7, 2026
+
 | Test | Actual Outcome / Evidence | Status |
 | --- | --- | --- |
-| Customer profile | Existing customer profile retrieved | Partial |
-| Browse products | Approved clothing products, prices, and stock displayed | Pass for observed browsing |
-| Subscriptions | Existing active subscription displayed | Mutation tests pending |
-| Purchase clothing | Order #1 saved for $67.00; hoodie inventory decreased from 20 to 19 | Pass for observed purchase |
-| Write reviews | Five-star review submitted and retrieved with PENDING status | Pass for observed submission |
-| Provider profile | Final execution required | Pending |
-| Provider product creation | Final execution required | Pending |
-| Provider product management | Final execution required | Pending |
-| Provider customer activity | Final execution required | Pending |
-| Provider review replies | Final execution required | Pending |
-| Administrator user management | Final execution required | Pending |
-| Administrator product moderation | Final execution required | Pending |
-| Administrator review moderation | Final execution required | Pending |
-| Administrator statistics | Final execution required | Pending |
-| Performance scenarios | Measurements required | Pending |
-| Security scenarios | Authorization testing required | Pending |
-| Usability scenarios | Final walkthrough required | Pending |
-| Database persistence | Purchases and reviews retrieved; restart test required | Partial |
+| Customer login | Successfully authenticated and loaded customer profile | PASS |
+| Customer registration | Created Final Demo Customer with ID 7 | PASS |
+| Customer profile update | Updated customer name and restored original information | PASS |
+| Browse products | Products, prices, descriptions, and inventory retrieved from Neon | PASS |
+| Subscribe to provider | Subscription created successfully with ACTIVE status | PASS |
+| Unsubscribe from provider | Subscription successfully removed | PASS |
+| Purchase clothing | Order #1 created for $67.00 | PASS |
+| Inventory update | Hoodie inventory decreased from 20 to 19 | PASS |
+| Purchase history | Saved purchase displayed successfully | PASS |
+| Write reviews | Five-star review submitted and retrieved | PASS |
+| Review moderation | Administrator changed review status from PENDING to APPROVED | PASS |
+| Administrator customer retrieval | Newly registered customer ID 7 displayed | PASS |
+| Administrator statistics | Displayed 1 provider, 5 customers, 4 products, and 1 active subscription | PASS |
+| Provider profile management | Awaiting team member confirmation | Pending |
+| Provider product creation | Awaiting team member confirmation | Pending |
+| Provider product management | Awaiting team member confirmation | Pending |
+| Provider customer activity | Awaiting team member confirmation | Pending |
+| Provider review replies | Awaiting team member confirmation | Pending |
+| Administrator account suspension | Awaiting team member confirmation | Pending |
+| Administrator product moderation | Awaiting team member confirmation | Pending |
+| Performance testing | Formal response time measurements not recorded | Pending |
+| Security and authorization | Fixed demonstration customer ID requires improvement | Partial |
+| Database persistence | Customer records, subscriptions, purchases, and reviews successfully stored and retrieved | PASS for observed operations |
+| Render deployment | Final merged commit 27b4c30 deployed successfully | PASS for deployment |
+
+## Final Integration Results
+
+- Customer, provider, and administrator code integrated into the main branch.
+- Final pull request #34 successfully merged.
+- Final Iteration milestone and related issues organized.
+- Final application successfully deployed to Render.
+- Required project documentation updated.
+
+## Known Limitations
+
+- Checkout is simulated and does not process real payments.
+- Customer authentication currently uses a fixed demonstration customer ID.
+- Individual customer ownership enforcement requires improvement before public use.
+- Provider-side test results require confirmation from the responsible team member.
+
+## Conclusion
+
+All five primary customer use cases were implemented and demonstrated successfully during local functionality testing. Customer-to-administrator integration was verified through customer registration and review moderation.
+
+Remaining security, performance, and provider-side tests should be completed and documented before declaring the entire system fully verified.
+
 
 ## Completion Criteria
 
