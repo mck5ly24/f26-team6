@@ -257,7 +257,6 @@ Use authorized demonstration accounts and disposable test records. Record actual
   5. Verify the corresponding PostgreSQL record in Neon.
 - Expected Outcome: Saved data remains available after refreshing and restarting the application.
 
-## Test Execution Record
 
 
 ## Test Execution Record
