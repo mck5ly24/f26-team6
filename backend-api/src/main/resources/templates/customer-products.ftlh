@@ -46,11 +46,18 @@
         <a href="/customers/products">Products</a>
         <a href="/customers/profile/6">Profile</a>
         <a href="/customers/subscriptions">Subscriptions</a>
+        <a href="/customers/orders">Purchase History</a>
     </nav>
 </header>
 
 <main>
     <h1>Browse Clothing</h1>
+    <#if error??>
+    <p style="color:red; padding:15px;">
+        ${error}
+    </p>
+</#if>
+
     <p>Discover clothing from our retail providers.</p>
 
     <div class="product-grid">
@@ -75,6 +82,47 @@
                 <p>Size: ${product.size!"N/A"}</p>
 
                 <p>Available: ${product.stockQuantity}</p>
+
+                <#if (product.stockQuantity > 0)>
+
+    <form method="post"
+          action="/customers/orders/purchase">
+
+        <input type="hidden"
+               name="productId"
+               value="${product.id?c}">
+
+        <#if _csrf??>
+            <input type="hidden"
+                   name="${_csrf.parameterName}"
+                   value="${_csrf.token}">
+        </#if>
+
+        <label>Quantity:</label>
+
+        <input type="number"
+               name="quantity"
+               value="1"
+               min="1"
+               max="${product.stockQuantity?c}"
+               required>
+
+        <button type="submit"
+                style="background:#f5c400;
+                       color:black;
+                       padding:12px;
+                       margin-top:10px;
+                       border:none;
+                       border-radius:6px;
+                       font-weight:bold;">
+            Purchase
+        </button>
+
+    </form>
+
+<#else>
+    <p style="color:red;">Out of Stock</p>
+</#if>
 
             </div>
 

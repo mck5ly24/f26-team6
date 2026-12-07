@@ -74,6 +74,7 @@
             <a href="/customers/register">Register</a>
             <a href="/customers/products">Products</a>
             <a href="/customers/subscriptions">Subscriptions</a>
+            <a href="/customers/orders">Purchase History</a>
 
             <a href="/customers/profile/${customer.customerId?c}">
                 Profile
