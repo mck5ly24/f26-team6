@@ -53,6 +53,7 @@
         <a href="/customers/subscriptions">Subscriptions</a>
         <a href="/customers/orders">Purchase History</a>
         <a href="/customers/profile/6">Profile</a>
+        <a href="/customers/reviews">Reviews</a>
     </nav>
 </header>
 
