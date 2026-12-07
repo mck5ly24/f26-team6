@@ -181,6 +181,29 @@
         <a href="/provider/reviews">Reviews</a>
     </nav>
 
+        <form action="/logout" method="post"
+              style="margin-top: 25px;">
+
+            <input type="hidden"
+                   name="${_csrf.parameterName}"
+                   value="${_csrf.token}">
+
+            <button type="submit"
+                    style="width: 100%;
+                           background: #b91c1c;
+                           color: white;
+                           border: none;
+                           border-radius: 7px;
+                           padding: 14px;
+                           font-size: 14px;
+                           font-weight: bold;
+                           cursor: pointer;">
+                Logout
+            </button>
+
+        </form>
+
+
 </aside>
 
 <main>
